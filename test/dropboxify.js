@@ -288,7 +288,6 @@ test('dropboxify: error: DropboxResponseError-like rejection', async (t) => {
             this.error = error;
         }
     }
-    
     const rejection = new DropboxResponseError(409, {}, {
         error_summary,
     });
