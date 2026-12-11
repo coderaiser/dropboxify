@@ -1,3 +1,11 @@
+2026.12.11, v4.0.1
+
+fix:
+- dac64b6 error_summary
+
+feature:
+- 0ebb239 dropboxify: eslint-plugin-putout v32.0.0
+
 2026.11.25, v4.0.0
 
 feature:

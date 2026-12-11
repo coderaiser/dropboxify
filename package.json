@@ -1,6 +1,6 @@
 {
   "name": "dropboxify",
-  "version": "4.0.0",
+  "version": "4.0.1",
   "type": "module",
   "main": "lib/dropboxify.js",
   "description": "Read directory content from dropbox with file attributes",
