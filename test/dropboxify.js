@@ -55,7 +55,9 @@ test('dropboxify: options: wrong order', async (t) => {
 test('dropboxify: call: root', async (t) => {
     const path = '/';
     const filesListFolder = stub().returns(Promise.resolve({
-        entries: fixture.input,
+        result: {
+            entries: fixture.input,
+        },
     }));
     
     const Dropbox = function() {
@@ -76,7 +78,9 @@ test('dropboxify: call: root', async (t) => {
 test('dropboxify: call: not root', async (t) => {
     const path = '/home';
     const filesListFolder = stub().returns(Promise.resolve({
-        entries: fixture.input,
+        result: {
+            entries: fixture.input,
+        },
     }));
     
     const Dropbox = function() {
@@ -99,7 +103,9 @@ test('dropboxify: result', async (t) => {
     const path = '/';
     
     const filesListFolder = stub().returns(Promise.resolve({
-        entries: fixture.input,
+        result: {
+            entries: fixture.input,
+        },
     }));
     
     const Dropbox = function() {
@@ -132,7 +138,9 @@ test('dropboxify: result: raw', async (t) => {
     const path = '/';
     
     const filesListFolder = stub().returns(Promise.resolve({
-        entries: fixture.input,
+        result: {
+            entries: fixture.input,
+        },
     }));
     
     const Dropbox = function() {
@@ -228,6 +236,77 @@ test('dropboxify: error: no error property', async (t) => {
     t.end();
 });
 
+test('dropboxify: result: wrapped DropboxResponse', async (t) => {
+    const token = 'token';
+    const path = '/';
+    
+    const filesListFolder = stub().returns(Promise.resolve({
+        status: 200,
+        headers: {},
+        result: {
+            entries: fixture.input,
+            cursor: 'sdfsdf',
+            has_more: false,
+        },
+    }));
+    
+    const Dropbox = function() {
+        this.filesListFolder = filesListFolder;
+    };
+    
+    const result = await dropboxify(token, path, {
+        Dropbox,
+    });
+    
+    const [directory, file] = fixture.output.files;
+    const time = getTime(fixture.input[1].server_modified);
+    
+    const expected = {
+        ...fixture.output,
+        files: [
+            directory, {
+                ...file,
+                time,
+            },
+        ],
+    };
+    
+    t.deepEqual(result, expected, 'should unwrap entries from the wrapped DropboxResponse');
+    t.end();
+});
+
+test('dropboxify: error: DropboxResponseError-like rejection', async (t) => {
+    const path = '/';
+    const error_summary = 'path/not_found/..';
+    
+    class DropboxResponseError extends Error {
+        constructor(status, headers, error) {
+            super(`Response failed with a ${status} code`);
+            this.name = 'DropboxResponseError';
+            this.status = status;
+            this.headers = headers;
+            this.error = error;
+        }
+    }
+    
+    const rejection = new DropboxResponseError(409, {}, {
+        error_summary,
+    });
+    
+    const filesListFolder = stub().rejects(rejection);
+    
+    const Dropbox = function() {
+        this.filesListFolder = filesListFolder;
+    };
+    
+    const [e] = await tryToCatch(dropboxify, 'token', path, {
+        Dropbox,
+    });
+    
+    t.equal(e.message, error_summary, 'should extract error_summary even from a DropboxResponseError instance');
+    t.end();
+});
+
 test('dropboxify: sort: time', async (t) => {
     const Dropbox = getDropbox();
     
@@ -318,7 +397,9 @@ function getDropbox() {
     }];
     
     const filesListFolder = stub().returns(Promise.resolve({
-        entries,
+        result: {
+            entries,
+        },
     }));
     
     return function() {
@@ -341,7 +422,9 @@ test('dropboxify: fetch: buffer', async (t) => {
     const Dropbox = function(a) {
         options = a;
         this.filesListFolder = stub().returns(Promise.resolve({
-            entries: [],
+            result: {
+                entries: [],
+            },
         }));
     };
     
