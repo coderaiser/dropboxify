@@ -205,6 +205,29 @@ test('dropboxify: error: wrong dir', async (t) => {
     t.end();
 });
 
+test('dropboxify: error: no error property', async (t) => {
+    const path = '/';
+    
+    const promise = new Promise((resolve, reject) => {
+        reject({
+            status: 409,
+        });
+    });
+    
+    const filesListFolder = stub().returns(promise);
+    
+    const Dropbox = function() {
+        this.filesListFolder = filesListFolder;
+    };
+    
+    const [e] = await tryToCatch(dropboxify, 'token', path, {
+        Dropbox,
+    });
+    
+    t.notOk(e instanceof TypeError, 'should not throw a TypeError from getError internals');
+    t.end();
+});
+
 test('dropboxify: sort: time', async (t) => {
     const Dropbox = getDropbox();
     
