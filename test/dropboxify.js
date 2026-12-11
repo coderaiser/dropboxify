@@ -275,6 +275,43 @@ test('dropboxify: result: wrapped DropboxResponse', async (t) => {
     t.end();
 });
 
+test('dropboxify: error: plain Error instance with no error property', async (t) => {
+    const path = '/';
+    const error = Error('Cannot read properties of undefined (reading \'map\')');
+    
+    const filesListFolder = stub().rejects(error);
+    
+    const Dropbox = function() {
+        this.filesListFolder = filesListFolder;
+    };
+    
+    const [e] = await tryToCatch(dropboxify, 'token', path, {
+        Dropbox,
+    });
+    
+    t.equal(e, error, 'should rethrow the original Error as-is');
+    t.end();
+});
+
+test('dropboxify: error: completely unknown rejection shape', async (t) => {
+    const path = '/';
+    
+    const filesListFolder = stub().rejects({
+        foo: 'bar',
+    });
+    
+    const Dropbox = function() {
+        this.filesListFolder = filesListFolder;
+    };
+    
+    const [e] = await tryToCatch(dropboxify, 'token', path, {
+        Dropbox,
+    });
+    
+    t.equal(e.message, 'Unknown Dropbox error', 'should fall back to a generic message');
+    t.end();
+});
+
 test('dropboxify: error: DropboxResponseError-like rejection', async (t) => {
     const path = '/';
     const error_summary = 'path/not_found/..';
@@ -288,6 +325,7 @@ test('dropboxify: error: DropboxResponseError-like rejection', async (t) => {
             this.error = error;
         }
     }
+    
     const rejection = new DropboxResponseError(409, {}, {
         error_summary,
     });
