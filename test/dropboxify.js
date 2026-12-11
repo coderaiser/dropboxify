@@ -277,7 +277,7 @@ test('dropboxify: result: wrapped DropboxResponse', async (t) => {
 
 test('dropboxify: error: plain Error instance with no error property', async (t) => {
     const path = '/';
-    const error = Error('Cannot read properties of undefined (reading \'map\')');
+    const error = Error(`Cannot read properties of undefined (reading 'map')`);
     
     const filesListFolder = stub().rejects(error);
     
@@ -325,7 +325,6 @@ test('dropboxify: error: DropboxResponseError-like rejection', async (t) => {
             this.error = error;
         }
     }
-    
     const rejection = new DropboxResponseError(409, {}, {
         error_summary,
     });
